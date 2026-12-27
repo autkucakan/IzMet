@@ -65,3 +65,11 @@ veritabanı ve sunucu tarafı baştan yazıldı.
 - HTTPS, sunucu kurulumu ve yedekleme yok.
 - Firma, yetkili, kategori ve cihaz seçim listeleri en fazla 200 kayıt gösterir.
 - Liste araması firma, yetkili, kategori, cihaz ve personelde vardır; hareket listelerinde yalnız süzme vardır.
+
+### Depo taraması
+- Tüm commit'ler, dosya nesneleri, commit iletileri ve dosya adları eski ad, kişi adı, sunucu adresi, hesap kodu ve
+  özel anahtar kalıplarıyla, yerel parola ve JWT anahtarıyla da tarandı: eşleşme yok. Erişilemeyen Git nesnesi yok.
+  PNG dosyalarında metin üstverisi yok.
+- gitleaks üç bulgu verdi; üçü de bilerek yazılmış kurgusal değerdir: `ApiFixture.cs` (ilk commit'teki test
+  parolası), `05-account.e2e.ts` (test parolası), `appsettings.Local.json.example` (yer tutucu anahtar).
+- Commit yazarı olarak geliştiricinin adı ve e-posta adresi görünür.

@@ -114,7 +114,10 @@
       "history_is_append_only": "History cannot be changed.",
       "status_unchanged": "The device is already in that state.",
       "cannot_demote_self": "You cannot remove your own administrator access.",
-      "cannot_delete_self": "You cannot delete your own account."
+      "cannot_delete_self": "You cannot delete your own account.",
+      "wrong_password": "The current password is wrong.",
+      "password_unchanged": "Choose a different password.",
+      "password_mismatch": "The new passwords differ."
     }
   },
   "fields": {
@@ -154,7 +157,10 @@
     "body": "Note",
     "role": "Role",
     "password": "Password",
-    "is_active": "Active"
+    "is_active": "Active",
+    "current_password": "Current password",
+    "new_password": "New password",
+    "new_password_confirm": "Repeat new password"
   },
   "status": {
     "available": "Available",
@@ -289,6 +295,13 @@
       "open_assignments": "Open assignments (multiple JOINs)",
       "technician_workload": "Technician workload (subqueries)",
       "repeat_service": "Repeatedly serviced devices (HAVING)"
-    }
+    },
+    "guardTitle": "History protection (device_event_append_only)",
+    "guardText": "Tries to delete the latest history entry. The trigger must refuse; the attempt is always rolled back.",
+    "guardRun": "Try to delete",
+    "guardAllowed": "The delete was not blocked."
+  },
+  "password": {
+    "change": "Change password"
   }
 }

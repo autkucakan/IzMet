@@ -1,0 +1,16 @@
+stateDiagram-v2
+    direction LR
+    [*] --> available : cihaz eklenir
+    available --> assigned : zimmetle
+    assigned --> available : iade (son kalibrasyon uygun)
+    assigned --> out_of_service : iade (son kalibrasyon başarısız)
+    available --> maintenance : iş emri aç
+    out_of_service --> maintenance : iş emri aç
+    maintenance --> available : iş emri kapat (uygun)
+    maintenance --> out_of_service : iş emri kapat (başarısız)
+    available --> out_of_service : başarısız kalibrasyon
+    out_of_service --> available : uygun kalibrasyon
+    available --> retired : hizmet dışı bırak
+    out_of_service --> retired : hizmet dışı bırak
+    retired --> available : yeniden kullanıma al
+    retired --> out_of_service : yeniden kullanıma al (başarısız)

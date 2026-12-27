@@ -4,11 +4,19 @@ import { useTranslation } from "react-i18next";
 import { api, query } from "../api/client";
 import { DataTable, PageHeader } from "../components/Page";
 import { LoadingButton } from "../components/ui/LoadingButton";
+import { errorText, formatDate, formatDateTime } from "../format";
 import type { Row } from "../types";
 import { useLoad } from "../useLoad";
 
 interface SavedQuery { id: string; parameter: string | null; sql: string }
 interface DatabaseObject { name: string; table_name?: string; definition?: string; body: string }
+
+/** Sorgu sütunları adıyla gösterilir; yalnız tarih değerleri seçilen dile göre biçimlenir. */
+function display(value: unknown) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) return formatDateTime(value);
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDate(value);
+  return String(value ?? "—");
+}
 
 function Code({ children }: { children: string }) {
   return <pre className="overflow-x-auto border border-rule bg-ground p-3 font-mono text-meta">{children}</pre>;
@@ -35,7 +43,28 @@ function QueryCard({ saved }: { saved: SavedQuery }) {
         <LoadingButton icon="play_arrow" loading={run > 0 && !result.data && !result.error} onClick={() => setRun(run + 1)}>{t("database.run")}</LoadingButton>
       </div>
       {run > 0 && <DataTable rows={result.data ?? undefined} error={result.error} rowKey={(r) => JSON.stringify(r)}
-        columns={keys.map((key) => ({ header: key, cell: (r: Row) => String(r[key] ?? "—") }))} />}
+        columns={keys.map((key) => ({ header: key, cell: (r: Row) => display(r[key]) }))} />}
+    </section>
+  );
+}
+
+function HistoryGuard() {
+  const { t } = useTranslation();
+  const [message, setMessage] = useState("");
+  async function attempt() {
+    try {
+      await api("/database/history-guard", { method: "POST" });
+      setMessage(t("database.guardAllowed"));
+    } catch (e) {
+      setMessage(errorText(t, e));
+    }
+  }
+  return (
+    <section className="border-t border-rule py-4">
+      <h3 className="text-section">{t("database.guardTitle")}</h3>
+      <p className="my-2 max-w-prose text-ink-3">{t("database.guardText")}</p>
+      <button type="button" className="btn-secondary" onClick={() => void attempt()}>{t("database.guardRun")}</button>
+      {message && <p role="status" className="mt-2 border-l-2 border-out pl-3 text-out">{message}</p>}
     </section>
   );
 }
@@ -64,6 +93,7 @@ export function DatabasePage() {
       <PageHeader title={t("database.title")} description={t("database.description")} />
       <h2 className="mb-2 text-section">{t("database.queries")}</h2>
       {queries.data?.map((q) => <QueryCard key={q.id} saved={q} />)}
+      <HistoryGuard />
       {objects.data && <>
         <Objects title={t("database.triggers")} items={objects.data.triggers} />
         <Objects title={t("database.procedures")} items={objects.data.procedures} />

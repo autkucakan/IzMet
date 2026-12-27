@@ -1,3 +1,5 @@
+using Npgsql;
+
 namespace IzMet.Api.Endpoints;
 
 /// <summary>Sorguları ve veritabanı nesnelerini arayüzden gösterir. Yalnız burada tanımlı sorgular çalıştırılır.</summary>
@@ -83,6 +85,17 @@ public static class DatabaseEndpoints
                 WHERE n.nspname = current_schema() AND p.prokind = 'p'
                 ORDER BY p.proname
                 """)
+        });
+
+        // Geçmişi silmeyi dener; engelleyen trigger'ın hatası arayüzde görülür. Engellenmese de geri alınır.
+        group.MapPost("/history-guard", async (NpgsqlDataSource source) =>
+        {
+            await using var connection = await source.OpenConnectionAsync();
+            await using var transaction = await connection.BeginTransactionAsync();
+            await using var command = new NpgsqlCommand("DELETE FROM device_event WHERE id = (SELECT max(id) FROM device_event)", connection, transaction);
+            var deleted = await command.ExecuteNonQueryAsync();
+            await transaction.RollbackAsync();
+            return deleted == 0 ? throw new ApiException(404, "not_found") : Results.Ok();
         });
 
         api.MapGet("/dashboard", (Database db) => db.One("""

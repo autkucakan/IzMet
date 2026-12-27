@@ -17,15 +17,7 @@ Gazi Üniversitesi, Teknoloji Fakültesi, Bilgisayar Mühendisliği.
 - Public GitHub deposunda ve commit geçmişinde şirket bilgisi, gerçek veri veya erişim bilgisi olmaz.
 
 ## Karşılanma durumu
-| Gereksinim | Karşılığı |
-|---|---|
-| CRUD ve arama | Firma, yetkili, kategori, cihaz, personel (`/api/...`, liste ekranları). |
-| Giriş | E-posta + parola (PBKDF2), JWT, dakikada 10 deneme sınırı. |
-| Roller | `admin`, `technician`. Silme, personel ve kategori yönetimi yalnız yönetici. |
-| Stored procedure | `sp_assign_device`, `sp_return_device`, `sp_record_calibration`, `sp_close_service_order`. |
-| Trigger | Durum koruma, cihaz günlüğü, zimmet, kalibrasyon, iş emri, geçmişin değiştirilemezliği. |
-| Kısıtlar | PK, FK (RESTRICT/CASCADE/SET NULL), UNIQUE, kısmi UNIQUE indeks, CHECK. |
-| Arayüzden doğrulama | Cihaz ekranındaki geçmiş tablosu; Veritabanı ekranındaki sorgular ve nesne tanımları. |
+Her ölçütün kodu, ekranı ve testi [DOGRULAMA.md](DOGRULAMA.md) tablosundadır.
 
 ## Rapor (henüz yazılmadı)
 1. Giriş: konu, amaç, çözülen ihtiyaçlar, hedef kitle, public GitHub adresi.

@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace IzMet.Api;
 
-public enum FieldType { Text, Email, Int, Date }
+public enum FieldType { Text, Email, Int, Date, Password }
 
 public sealed record Field(string Name, FieldType Type = FieldType.Text, bool Required = false);
 
@@ -19,7 +19,9 @@ public static class Input
     private static object? Value(JsonElement body, Field field)
     {
         var present = body.TryGetProperty(field.Name, out var element) && element.ValueKind != JsonValueKind.Null;
-        var text = !present ? "" : element.ValueKind == JsonValueKind.String ? element.GetString()!.Trim() : element.GetRawText();
+        var text = !present ? "" : element.ValueKind != JsonValueKind.String ? element.GetRawText()
+            // Parolanın baş ve sonundaki boşluklar parolanın parçasıdır.
+            : field.Type == FieldType.Password ? element.GetString()! : element.GetString()!.Trim();
         if (text.Length == 0)
             return field.Required ? throw new ApiException(422, "required", field.Name) : null;
         if (text.Length > 2000) throw new ApiException(422, "too_long", field.Name);

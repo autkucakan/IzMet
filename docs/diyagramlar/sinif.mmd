@@ -1,0 +1,106 @@
+classDiagram
+    direction LR
+    class Personel {
+        -integer id
+        -text email
+        -text full_name
+        -text password_hash
+        -text role
+        -boolean is_active
+        -timestamptz created_at
+        -integer token_version
+        +girisYap()
+        +parolaDegistir()
+    }
+    class Firma {
+        -integer id
+        -text name
+        -text city
+        -text address
+        -text phone
+        -text email
+    }
+    class Yetkili {
+        -integer id
+        -text full_name
+        -text title
+        -text phone
+        -text email
+    }
+    class Kategori {
+        -integer id
+        -text name
+        -integer calibration_interval_months
+    }
+    class Cihaz {
+        -integer id
+        -text serial_no
+        -text name
+        -text manufacturer
+        -text model
+        -text location
+        -date purchase_date
+        -date warranty_end
+        -integer calibration_interval_months
+        -date next_calibration_due
+        -text status
+        -text notes
+        +hizmetDisiBirak()
+        +yenidenKullan()
+    }
+    class Zimmet {
+        -integer id
+        -text purpose
+        -timestamptz assigned_at
+        -date due_date
+        -timestamptz returned_at
+        -text return_note
+        +sp_assign_device()
+        +sp_return_device()
+    }
+    class Kalibrasyon {
+        -integer id
+        -date performed_on
+        -text result
+        -text certificate_no
+        -date next_due
+        -text note
+        +sp_record_calibration()
+    }
+    class IsEmri {
+        -integer id
+        -text kind
+        -text status
+        -text description
+        -text resolution
+        -timestamptz opened_at
+        -timestamptz closed_at
+        +ac()
+        +guncelle()
+        +sp_close_service_order()
+    }
+    class ServisNotu {
+        -integer line_no
+        -text body
+        -timestamptz created_at
+    }
+    class CihazOlayi {
+        -bigint id
+        -text event_type
+        -text detail
+        -timestamptz created_at
+    }
+    Firma "1" -- "0..*" Yetkili : company_id
+    Kategori "1" -- "0..*" Cihaz : category_id
+    Cihaz "1" -- "0..*" Zimmet : device_id
+    Personel "0..1" -- "0..*" Zimmet : user_id
+    Yetkili "0..1" -- "0..*" Zimmet : person_id
+    Personel "1" -- "0..*" Zimmet : created_by
+    Cihaz "1" -- "0..*" Kalibrasyon : device_id
+    Personel "1" -- "0..*" Kalibrasyon : technician_id
+    Cihaz "1" -- "0..*" IsEmri : device_id
+    Personel "0..1" -- "0..*" IsEmri : technician_id
+    IsEmri "1" *-- "0..*" ServisNotu : service_order_id
+    Personel "1" -- "0..*" ServisNotu : author_id
+    Cihaz "1" *-- "0..*" CihazOlayi : device_id
+    Personel "0..1" -- "0..*" CihazOlayi : actor_id

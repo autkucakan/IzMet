@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -30,12 +31,16 @@ public sealed class Tokens(IConfiguration configuration)
 {
     public const string Issuer = "izmet";
 
-    public SymmetricSecurityKey Key { get; } = new(Encoding.UTF8.GetBytes(
-        configuration["Jwt:Key"] is { Length: >= 32 } key ? key
-            : throw new InvalidOperationException("Jwt:Key en az 32 karakter olmalı (appsettings.Local.json).")));
+    // Anahtar verilmemişse her açılışta rastgele üretilir; yeniden başlatınca oturumlar kapanır.
+    public SymmetricSecurityKey Key { get; } = new(configuration["Jwt:Key"] switch
+    {
+        null or "" => RandomNumberGenerator.GetBytes(64),
+        { Length: >= 32 } key => Encoding.UTF8.GetBytes(key),
+        _ => throw new InvalidOperationException("Jwt:Key en az 32 karakter olmalı.")
+    });
 
-    public string Create(int userId) => new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
-        Issuer, Issuer, [new Claim("sub", userId.ToString())],
+    public string Create(int userId, int version) => new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+        Issuer, Issuer, [new Claim("sub", userId.ToString()), new Claim("ver", version.ToString())],
         expires: DateTime.UtcNow.AddHours(configuration.GetValue("Jwt:Hours", 8)),
         signingCredentials: new SigningCredentials(Key, SecurityAlgorithms.HmacSha256)));
 }

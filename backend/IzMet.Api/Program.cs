@@ -33,8 +33,9 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         OnTokenValidated = async context =>
         {
             var db = context.HttpContext.RequestServices.GetRequiredService<Database>();
-            var user = await db.One("SELECT role FROM app_user WHERE id = @id AND is_active", ("id", context.Principal!.Id()));
-            if (user is null) context.Fail("inactive");
+            var user = await db.One("SELECT role FROM app_user WHERE id = @id AND is_active AND token_version::text = @version",
+                ("id", context.Principal!.Id()), ("version", context.Principal!.FindFirst("ver")?.Value ?? ""));
+            if (user is null) context.Fail("revoked");
             else ((System.Security.Claims.ClaimsIdentity)context.Principal!.Identity!).AddClaim(new("role", (string)user["role"]!));
         }
     };
@@ -58,6 +59,13 @@ await Migrator.Run(source);
 if (args is [var command, ..] && !command.StartsWith('-'))
     return await Cli.Run(command, args[1..], source, app.Services.GetRequiredService<Database>());
 
+if (app.Configuration.GetValue("Demo:Seed", false) && await Migrator.Seed(source))
+    app.Logger.LogWarning("Demo verisi ve parolası herkesçe bilinen demo hesapları yüklendi.");
+
+// Yayın paketinde derlenmiş arayüz wwwroot içindedir; geliştirmede Vite sunar.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseRouting();
 app.UseApiErrors();
 app.UseRateLimiter();
 app.UseAuthentication();
@@ -71,6 +79,9 @@ api.MapCrud();
 api.MapOperations();
 api.MapUsers();
 api.MapDatabase();
+
+app.MapFallback("/api/{**path}", () => Results.Json(new { code = "not_found" }, statusCode: 404));
+app.MapFallbackToFile("index.html");
 
 app.Run();
 return 0;

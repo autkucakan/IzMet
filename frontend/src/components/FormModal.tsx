@@ -93,7 +93,7 @@ export function FormModal({ title, fields, initial = {}, onSubmit, onClose }: {
               ) : field.type === "textarea" ? (
                 <textarea id={id} className="field" rows={3} value={String(value)} onChange={(e) => set(e.target.value)} />
               ) : (
-                <input id={id} className="field" type={field.type ?? "text"} autoComplete={field.type === "password" ? "new-password" : "off"}
+                <input id={id} className="field" type={field.type ?? "text"} autoComplete={field.type !== "password" ? "off" : field.name === "current_password" ? "current-password" : "new-password"}
                   value={String(value)} onChange={(e) => set(e.target.value)} />
               )}
             </div>

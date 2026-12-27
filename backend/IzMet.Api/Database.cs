@@ -87,12 +87,34 @@ public static class Migrator
         }
     }
 
+    /// <summary>Yalnız demo verisiyle birlikte oluşturulan hesapların parolası (README'de yazar).</summary>
+    public const string DemoPassword = "Demo-Parola-2026";
+
+    private static readonly (string Email, string Name, string Role, bool Active)[] DemoAccounts =
+    [
+        ("yonetici@izmet.example", "Yasemin Yönetici", Roles.Admin, true),
+        ("teknik@izmet.example", "Tuna Teknik", Roles.Technician, true),
+        ("teknik2@izmet.example", "Selin Servis", Roles.Technician, true),
+        ("ayrilan@izmet.example", "Pasif Hesap", Roles.Technician, false),
+    ];
+
     public static async Task<bool> Seed(NpgsqlDataSource source)
     {
         await using var connection = await source.OpenConnectionAsync();
         await using var count = new NpgsqlCommand("SELECT (SELECT count(*) FROM device_category) + (SELECT count(*) FROM company)", connection);
         if ((long)(await count.ExecuteScalarAsync())! > 0) return false;
         await using var transaction = await connection.BeginTransactionAsync();
+        foreach (var (email, name, role, active) in DemoAccounts)
+        {
+            await using var user = new NpgsqlCommand(
+                "INSERT INTO app_user (email, full_name, role, is_active, password_hash) VALUES (@e, @n, @r, @a, @h) ON CONFLICT DO NOTHING", connection);
+            user.Parameters.AddWithValue("e", email);
+            user.Parameters.AddWithValue("n", name);
+            user.Parameters.AddWithValue("r", role);
+            user.Parameters.AddWithValue("a", active);
+            user.Parameters.AddWithValue("h", Passwords.Hash(DemoPassword));
+            await user.ExecuteNonQueryAsync();
+        }
         await Execute(connection, await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "database", "seed.sql")));
         await transaction.CommitAsync();
         return true;

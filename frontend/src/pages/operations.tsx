@@ -6,8 +6,9 @@ import { today } from "../format";
 import type { Row } from "../types";
 
 const staffOptions = async () => (await api<Row[]>("/staff")).map((u) => ({ value: String(u.id), label: u.full_name }));
-const deviceOptions = (status?: string) => async () =>
-  (await list("/devices", { status, page_size: 200 })).items.map((d) => ({ value: String(d.id), label: `${d.serial_no} · ${d.name}` }));
+// Tüm cihazlar durumlarıyla listelenir; uygun olmayan bir işlemi veritabanı trigger'ı reddeder.
+const deviceOptions = () => async () =>
+  (await list("/devices", { page_size: 200 })).items.map((d) => ({ value: String(d.id), label: `${d.serial_no} · ${d.name} (${i18n.t(`status.${d.status}`)})` }));
 
 interface ModalProps { deviceId?: number; onDone: () => void; onClose: () => void }
 
@@ -15,7 +16,7 @@ export function AssignModal({ deviceId, onDone, onClose }: ModalProps) {
   return (
     <FormModal title={i18n.t("assignments.add")} onClose={onClose} initial={{ device_id: deviceId, holder: "user" }}
       fields={[
-        ...(deviceId ? [] : [{ name: "device_id", type: "select" as const, required: true, options: deviceOptions("available") }]),
+        ...(deviceId ? [] : [{ name: "device_id", type: "select" as const, required: true, options: deviceOptions() }]),
         { name: "holder", type: "select", required: true, options: ["user", "person"].map((v) => ({ value: v, label: i18n.t(`assignments.holder_${v}`) })) },
         { name: "user_id", type: "select", required: true, options: staffOptions, visible: (v) => v.holder === "user" },
         { name: "person_id", type: "select", required: true, visible: (v) => v.holder === "person",

@@ -12,4 +12,7 @@ dist/
 # Yerel ortam
 .env
 .env.*
+!.env.example
 *.log
+test-results/
+playwright-report/

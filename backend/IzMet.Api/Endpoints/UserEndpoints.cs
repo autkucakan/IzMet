@@ -29,7 +29,7 @@ public static class UserEndpoints
         users.MapPost("", async (Database db, JsonElement body) =>
         {
             var values = Input.Read(body, new("email", FieldType.Email, true), new("full_name", Required: true),
-                new("role", Required: true), new("password", Required: true));
+                new("role", Required: true), new("password", FieldType.Password, true));
             var password = (string)values.Single(v => v.Name == "password").Value!;
             var rows = await db.Query(
                 "INSERT INTO app_user (email, full_name, role, password_hash) VALUES (@email, @full_name, @role, @hash) RETURNING id",
@@ -40,7 +40,7 @@ public static class UserEndpoints
         users.MapPut("/{id:int}", async (Database db, ClaimsPrincipal current, int id, JsonElement body) =>
         {
             var values = Input.Read(body, new("email", FieldType.Email, true), new("full_name", Required: true),
-                new("role", Required: true), new("is_active", Required: true), new("password"));
+                new("role", Required: true), new("is_active", Required: true), new("password", FieldType.Password));
             var role = (string)values.Single(v => v.Name == "role").Value!;
             var active = (string)values.Single(v => v.Name == "is_active").Value! == "true";
             var password = values.Single(v => v.Name == "password").Value as string;
@@ -49,7 +49,8 @@ public static class UserEndpoints
 
             var rows = await db.Query(
                 "UPDATE app_user SET email = @email, full_name = @full_name, role = @role, is_active = @active, " +
-                "password_hash = COALESCE(@hash::text, password_hash) WHERE id = @id RETURNING id",
+                "password_hash = COALESCE(@hash::text, password_hash), " +
+                "token_version = token_version + CASE WHEN @hash::text IS NULL THEN 0 ELSE 1 END WHERE id = @id RETURNING id",
                 [.. values.Where(v => v.Name is "email" or "full_name" or "role"), ("active", active),
                  ("hash", password is null ? null : Passwords.Hash(password)), ("id", id)]);
             return rows.Count == 0 ? throw new ApiException(404, "not_found") : Results.Ok(rows[0]);

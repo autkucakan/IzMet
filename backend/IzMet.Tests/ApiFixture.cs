@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using IzMet.Api;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace IzMet.Tests;
@@ -14,7 +15,8 @@ namespace IzMet.Tests;
 /// </summary>
 public sealed class ApiFixture : IAsyncLifetime
 {
-    public const string Password = "Test-Parolasi-123";
+    public const string Password = Migrator.DemoPassword;
+    public string ConnectionString { get; private set; } = "";
     private readonly string _server = Environment.GetEnvironmentVariable("IZMET_TEST_DB")
         ?? throw new InvalidOperationException("IZMET_TEST_DB ortam değişkeni tanımlı değil.");
     private readonly string _database = "izmet_test_" + Guid.NewGuid().ToString("N");
@@ -34,22 +36,21 @@ public sealed class ApiFixture : IAsyncLifetime
         _ = _factory.Server; // migration'lar burada çalışır
 
         await using var source = NpgsqlDataSource.Create(connection);
-        var db = new Database(source);
+        ConnectionString = connection;
         await Migrator.Seed(source);
-        foreach (var (email, role) in new[] { ("yonetici@izmet.example", "admin"), ("teknik@izmet.example", "technician") })
-            await db.Query("INSERT INTO app_user (email, full_name, role, password_hash) VALUES (@e, @e, @r, @h) RETURNING id",
-                ("e", email), ("r", role), ("h", Passwords.Hash(Password)));
 
         Admin = await SignIn("yonetici@izmet.example");
         Technician = await SignIn("teknik@izmet.example");
     }
 
+    public T Services<T>() where T : notnull => _factory.Services.GetRequiredService<T>();
+
     public HttpClient Anonymous() => _factory.CreateClient();
 
-    public async Task<HttpClient> SignIn(string email)
+    public async Task<HttpClient> SignIn(string email, string password = Password)
     {
         var client = _factory.CreateClient();
-        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password = Password });
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
         response.EnsureSuccessStatusCode();
         var token = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);

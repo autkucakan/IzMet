@@ -1,0 +1,109 @@
+erDiagram
+    company ||..o{ person : "company_id"
+    device_category ||..o{ device : "category_id"
+    device ||..o{ assignment : "device_id"
+    app_user |o..o{ assignment : "user_id"
+    person |o..o{ assignment : "person_id"
+    app_user ||..o{ assignment : "created_by"
+    device ||..o{ calibration : "device_id"
+    app_user ||..o{ calibration : "technician_id"
+    device ||..o{ service_order : "device_id"
+    app_user |o..o{ service_order : "technician_id"
+    service_order ||--o{ service_note : "service_order_id"
+    app_user ||..o{ service_note : "author_id"
+    device ||..o{ device_event : "device_id"
+    app_user |o..o{ device_event : "actor_id"
+    app_user {
+        integer id PK
+        text email
+        text full_name
+        text password_hash
+        text role
+        boolean is_active
+        timestamptz created_at
+        integer token_version
+    }
+    company {
+        integer id PK
+        text name UK
+        text city
+        text address
+        text phone
+        text email
+    }
+    person {
+        integer id PK
+        integer company_id FK
+        text full_name
+        text title
+        text phone
+        text email
+    }
+    device_category {
+        integer id PK
+        text name UK
+        integer calibration_interval_months
+    }
+    device {
+        integer id PK
+        text serial_no UK
+        text name
+        integer category_id FK
+        text manufacturer
+        text model
+        text location
+        date purchase_date
+        date warranty_end
+        integer calibration_interval_months
+        date next_calibration_due
+        text status
+        text notes
+    }
+    assignment {
+        integer id PK
+        integer device_id FK
+        integer user_id FK
+        integer person_id FK
+        text purpose
+        timestamptz assigned_at
+        date due_date
+        timestamptz returned_at
+        text return_note
+        integer created_by FK
+    }
+    calibration {
+        integer id PK
+        integer device_id FK
+        integer technician_id FK
+        date performed_on
+        text result
+        text certificate_no UK
+        date next_due
+        text note
+    }
+    service_order {
+        integer id PK
+        integer device_id FK
+        integer technician_id FK
+        text kind
+        text status
+        text description
+        text resolution
+        timestamptz opened_at
+        timestamptz closed_at
+    }
+    service_note {
+        integer service_order_id PK, FK
+        integer line_no PK
+        integer author_id FK
+        text body
+        timestamptz created_at
+    }
+    device_event {
+        bigint id PK
+        integer device_id FK
+        text event_type
+        text detail
+        integer actor_id FK
+        timestamptz created_at
+    }

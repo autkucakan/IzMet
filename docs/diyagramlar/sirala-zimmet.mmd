@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor T as Teknik personel
+    participant UI as React arayüzü
+    participant API as ASP.NET Core API
+    participant SP as sp_assign_device
+    participant DB as PostgreSQL tabloları ve trigger'lar
+    T->>UI: Cihazı zimmetle
+    UI->>API: POST /api/assignments (JWT)
+    API->>DB: kullanıcı etkin mi, token sürümü güncel mi
+    API->>SP: CALL sp_assign_device(...)
+    SP->>DB: set_config(izmet.actor_id), INSERT assignment
+    DB->>DB: assignment_guard (cihaz uygun mu)
+    alt cihaz kullanılabilir
+        DB->>DB: assignment_apply, device.status = assigned
+        DB->>DB: device_status_guard, device_log, device_event
+        SP-->>API: zimmet numarası
+        API-->>UI: 201 Created
+    else uygun değil
+        DB-->>API: RAISE device_not_available
+        API-->>UI: 409 code=device_not_available
+        UI-->>T: Cihaz kullanılabilir durumda değil
+    end

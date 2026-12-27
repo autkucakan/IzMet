@@ -114,7 +114,10 @@
       "history_is_append_only": "Geçmiş kayıtları değiştirilemez.",
       "status_unchanged": "Cihaz zaten bu durumda.",
       "cannot_demote_self": "Kendi yönetici yetkinizi kaldıramazsınız.",
-      "cannot_delete_self": "Kendi hesabınızı silemezsiniz."
+      "cannot_delete_self": "Kendi hesabınızı silemezsiniz.",
+      "wrong_password": "Mevcut parola hatalı.",
+      "password_unchanged": "Yeni parola eskisinden farklı olmalı.",
+      "password_mismatch": "Yeni parolalar aynı değil."
     }
   },
   "fields": {
@@ -154,7 +157,10 @@
     "body": "Not",
     "role": "Rol",
     "password": "Parola",
-    "is_active": "Hesap etkin"
+    "is_active": "Hesap etkin",
+    "current_password": "Mevcut parola",
+    "new_password": "Yeni parola",
+    "new_password_confirm": "Yeni parola (tekrar)"
   },
   "status": {
     "available": "Kullanılabilir",
@@ -289,6 +295,13 @@
       "open_assignments": "İade edilmemiş zimmetler (çoklu JOIN)",
       "technician_workload": "Teknisyen iş yükü (alt sorgu)",
       "repeat_service": "Tekrar servise giren cihazlar (HAVING)"
-    }
+    },
+    "guardTitle": "Geçmiş koruması (device_event_append_only)",
+    "guardText": "Son geçmiş kaydını silmeyi dener. Trigger reddetmelidir; deneme her durumda geri alınır.",
+    "guardRun": "Silmeyi dene",
+    "guardAllowed": "Silme engellenmedi."
+  },
+  "password": {
+    "change": "Parola değiştir"
   }
 }

@@ -1,0 +1,18 @@
+flowchart LR
+    T([Teknik personel])
+    Y([Yönetici])
+    subgraph İzMet
+        U1(Giriş yap, parolasını değiştir)
+        U2(Cihaz, firma, yetkili ekle ve düzenle, ara)
+        U3(Zimmetle ve iade al)
+        U4(Kalibrasyon kaydet)
+        U5(İş emri yönet, not ekle)
+        U6(Sorgu çalıştır, trigger ve procedure incele)
+        U7(Kayıt, kalibrasyon ve not sil)
+        U8(Kategori yönet)
+        U9(Personel hesaplarını yönet)
+        U10(Cihazı hizmet dışı bırak)
+    end
+    T --- U1 & U2 & U3 & U4 & U5 & U6
+    Y -->|teknik personelin tüm işlemleri| T
+    Y --- U7 & U8 & U9 & U10

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/AuthContext";
+import { ChangePasswordModal } from "../components/ChangePasswordModal";
 import { BrandLogo } from "../components/BrandLogo";
 import { MaterialIcon } from "../components/Icon";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
@@ -20,6 +21,7 @@ export function AppShell() {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   useEffect(() => setMoreOpen(false), [pathname]);
   const [searchOpen, setSearchOpen] = useState(false);
   const openSearch = useCallback(() => { setMoreOpen(false); setSearchOpen(true); }, []);
@@ -87,7 +89,10 @@ export function AppShell() {
             <p className="truncate text-body font-medium" title={user?.full_name}>{user?.full_name}</p>
             <p className="truncate text-meta text-white/70" title={user?.email}>{user?.email}</p>
           </div>
-          <button type="button" onClick={logout} className="text-meta text-white/80 underline-offset-2 hover:text-white hover:underline">
+          <button type="button" onClick={() => setPasswordOpen(true)} className="block text-meta text-white/80 underline-offset-2 hover:text-white hover:underline">
+            {t("password.change")}
+          </button>
+          <button type="button" onClick={logout} className="block text-meta text-white/80 underline-offset-2 hover:text-white hover:underline">
             {t("shell.logout")}
           </button>
         </div>
@@ -159,9 +164,13 @@ export function AppShell() {
                 </ul>
               </div>
             ))}
+            <button type="button" className="flex h-12 w-full items-center gap-3 border-t border-rule px-4" onClick={() => { setMoreOpen(false); setPasswordOpen(true); }}>
+              <MaterialIcon name="key" /><span>{t("password.change")}</span>
+            </button>
           </div>
         </nav>
       </PortalModal>
+      {passwordOpen && <ChangePasswordModal onClose={() => setPasswordOpen(false)} />}
       <GlobalSearchPanel open={searchOpen} onClose={closeSearch} pages={searchPages} />
     </div>
   );

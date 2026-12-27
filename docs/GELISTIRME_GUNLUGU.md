@@ -33,7 +33,32 @@ veritabanı ve sunucu tarafı baştan yazıldı.
   zimmet → iade → kalibrasyon → iş emri → servis notu → kapatma, altı sorgu, genel arama, dil değiştirme,
   teknik personelin yönetici sayfasına erişememesi. Konsol hatası ve dış ağ isteği görülmedi (kasıtlı 401/409 dışında).
 
+## 2026-12-27 — Teslim hazırlığı
+
+### Kararlar
+- Kurulum: Docker Compose; API derlenmiş arayüzü de sunar. Portlar yalnız 127.0.0.1'e açılır.
+- Demo verisi yalnız boş veritabanına yüklenir ve geçmiş kayıtlar trigger ile procedure'lerden geçer.
+- Parola değiştirme: `token_version` sütunu; parola değişince eski oturumlar geçersiz olur. Parolalar kırpılmaz.
+- Veri sözlüğü, ER ve sınıf diyagramı veritabanı kataloğundan üretilir ve testle şemaya bağlanır; açıklamalar
+  `COMMENT ON` ile şemada tutulur.
+- Zimmet formu tüm cihazları durumlarıyla listeler; uygun olmayan seçimi veritabanı trigger'ı reddeder.
+- `device_event_append_only` trigger'ı arayüzden denenebilsin diye her durumda geri alınan bir silme denemesi eklendi.
+
+### Karşılaşılan sorunlar ve çözümleri
+- `npm audit` 11 pakette açık bildirdi. Yama sürümleri yetmedi: React Router 6 → 7, Vitest 3 → 5, i18next 25 → 26,
+  react-i18next 15 → 17. TypeScript hedef kitaplığı ES2022 yapıldı. Derleme ve testlerle doğrulandı; açık kalmadı.
+- `CALL` bağımsız değişkeninde alt sorgu kullanılamaz ve `INOUT` parametresine değişken verilmelidir → demo verisinde
+  `DO` bloklarında değişken kullanıldı.
+- React Router 7 adres çubuğu güncellemesini bir sonraki çizimde uygular; tarayıcı testi onay kutusunu hemen
+  denetlediği için düştü → test değişikliği bekleyecek şekilde düzeltildi.
+- Mermaid CLI'nin tarayıcısı bu bilgisayarın sandbox kısıtı yüzünden açılmadı → diyagramlar Playwright tarayıcısında
+  yerel `mermaid` paketiyle çizildi.
+
+### Test sonuçları
+- Backend: 32 test geçti. Frontend: typecheck, build ve 6 birim testi geçti.
+- Tarayıcı: boş birimden kurulan Docker ortamında 24 test geçti.
+
 ### Eksikler
-- Sunucu kurulumu (HTTPS, servis tanımı, yedekleme) yok.
-- Parola sıfırlama yalnız yönetici eliyle; kullanıcı kendi parolasını değiştiremiyor.
-- Firma, yetkili ve kategori seçim listeleri en fazla 200 kayıt gösterir.
+- HTTPS, sunucu kurulumu ve yedekleme yok.
+- Firma, yetkili, kategori ve cihaz seçim listeleri en fazla 200 kayıt gösterir.
+- Liste araması firma, yetkili, kategori, cihaz ve personelde vardır; hareket listelerinde yalnız süzme vardır.

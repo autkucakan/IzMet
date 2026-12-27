@@ -97,7 +97,7 @@ public sealed class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Contains("created", types);
         Assert.Contains("assigned", types);
         Assert.Contains("returned", types);
-        Assert.All(events.EnumerateArray(), e => Assert.Equal("teknik@izmet.example", e.GetProperty("actor_name").GetString()));
+        Assert.All(events.EnumerateArray(), e => Assert.Equal("Tuna Teknik", e.GetProperty("actor_name").GetString()));
     }
 
     [Fact]

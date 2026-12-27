@@ -21,9 +21,9 @@ PostgreSQL 14 · C# / ASP.NET Core (.NET 10) + Npgsql · React / TypeScript / Vi
 
 ### Başlatma (Windows ve Linux)
 
-Depo klasöründe:
-
 ```bash
+git clone https://github.com/autkucakan/IzMet.git
+cd IzMet
 npm start
 ```
 

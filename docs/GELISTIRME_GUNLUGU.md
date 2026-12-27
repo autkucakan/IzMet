@@ -95,3 +95,7 @@ veritabanı ve sunucu tarafı baştan yazıldı.
 - `sudo -u postgres` yolu sahte bir `sudo` ile denendi (gerçek `sudo` parola istediği için).
 - Windows'ta hiçbir şey çalıştırılmadı.
 
+## 2026-12-27 — GitHub'da yayınlama
+- `er.png` içinde bazı tanımlayıcı olmayan ilişkiler düz çizgiyle çizilmişti (Mermaid'in uzun kenarlarda kesik deseni
+  bozması) → çizim sırasında desen sabitlenerek yeniden üretildi. Düz çizgi yalnız `service_order`–`service_note`.
+- Depo https://github.com/autkucakan/IzMet adresinde herkese açık yayınlandı; yalnız `main` dalı gönderildi.

@@ -58,7 +58,4 @@ Son çalıştırma: 2026-12-27, Ubuntu 26.04, PostgreSQL 18. B: 32/32, T: 24/24,
 
 ## Henüz yapılmayanlar
 
-- Nihai rapor yazılmadı; public GitHub adresi yok.
-- Rapordaki varlık/ilişki anlatımı (güçlü/zayıf varlık, ilişki türleri) ayrı bir belge olarak hazırlanmadı; dayanağı
-  ER diyagramı ve veri sözlüğüdür.
-- Rapor için en fazla beş ekran görüntüsünün seçilip açıklanması.
+- Rapor metinleri bölüm bölüm hazırlandı (depo dışında); Word belgesi henüz birleştirilmedi.

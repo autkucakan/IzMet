@@ -213,7 +213,7 @@ function testConnection() {
   const current = readConfig();
   if (current && query(current.connection, "SELECT rolcreatedb FROM pg_roles WHERE rolname = current_user").value === "t")
     return current.config.ConnectionStrings.Default;
-  throw new UserError("Testler için önce: npm run setup -- --test");
+  throw new UserError("Testler için önce: npm run setup:test");
 }
 
 function backendTests(extra = {}) {

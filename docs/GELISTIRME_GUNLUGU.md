@@ -73,3 +73,25 @@ veritabanı ve sunucu tarafı baştan yazıldı.
 - gitleaks üç bulgu verdi; üçü de bilerek yazılmış kurgusal değerdir: `ApiFixture.cs` (ilk commit'teki test
   parolası), `05-account.e2e.ts` (test parolası), `appsettings.Local.json.example` (yer tutucu anahtar).
 - Commit yazarı olarak geliştiricinin adı ve e-posta adresi görünür.
+
+## 2026-12-27 — Docker'ın kaldırılması
+
+### Kararlar
+- Dockerfile, Compose, `.env.example` ve Docker'a bağlı test betiği silindi. Yukarıdaki bölümlerde geçen Docker
+  kurulumu artık yoktur.
+- Kurulum ve başlatma tek Node betiğinde (`scripts/izmet.mjs`): Node zaten gerektiği için Windows ve Linux'a ayrı
+  betik yazılmadı ve paket eklenmedi.
+- Yalnız İzMet'e ait rol ve veritabanı oluşturulur; aynı adlı veritabanı başka role aitse kurulum durur.
+- `npm start` derlenmiş arayüzü API üzerinden tek adresten sunar; `npm run dev` API ile Vite'ı birlikte açar.
+
+### Karşılaşılan sorunlar ve çözümleri
+- PowerShell `npm run ... -- --seçenek` içindeki seçeneği yutabildiği için seçenekler ayrı npm komutu yapıldı.
+
+### Test sonuçları (PostgreSQL 18, Ubuntu 26.04)
+- Temiz klon, boş NuGet ve npm önbelleği, sistemden ayrı boş bir PostgreSQL kümesi.
+- Backend 32, birim 6, tarayıcı 24 test geçti.
+- Demo verili ve demosuz kurulum, `create-user`, `start`, `dev`, Ctrl+C ile kapanış ve başkasına ait veritabanının
+  reddi denendi.
+- `sudo -u postgres` yolu sahte bir `sudo` ile denendi (gerçek `sudo` parola istediği için).
+- Windows'ta hiçbir şey çalıştırılmadı.
+

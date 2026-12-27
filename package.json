@@ -7,6 +7,8 @@
   },
   "scripts": {
     "setup": "node scripts/izmet.mjs setup",
+    "setup:demosuz": "node scripts/izmet.mjs setup --demosuz",
+    "setup:test": "node scripts/izmet.mjs setup --test",
     "start": "node scripts/izmet.mjs start",
     "dev": "node scripts/izmet.mjs dev",
     "create-user": "node scripts/izmet.mjs create-user",

@@ -7,16 +7,38 @@ PostgreSQL 14 · C# / ASP.NET Core (.NET 10) + Npgsql · React / TypeScript / Vi
 
 ![Genel bakış](docs/ekranlar/02-genel-bakis.png)
 
-## Kurulum (yalnız Docker gerekir)
+## Kurulum
 
-Gerekenler: Docker ve Docker Compose (Windows ve macOS'ta Docker Desktop). İlk derleme için internet bağlantısı gerekir.
+### Gerekenler
+
+| Yazılım | Sürüm | Windows | Linux (Ubuntu) |
+|---|---|---|---|
+| [PostgreSQL](https://www.postgresql.org/download/) | 14 ve üstü | Kurulum sihirbazı; `postgres` parolasını not edin | `sudo apt install postgresql` |
+| [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 10 | SDK kurulum dosyası | `sudo apt install dotnet-sdk-10.0` |
+| [Node.js](https://nodejs.org/) | 22.12 ve üstü | LTS kurulum dosyası | nodejs.org'daki LTS (dağıtım paketi eskiyse) |
+
+İlk kurulumda NuGet ve npm paketleri için internet bağlantısı gerekir.
+
+### Başlatma (Windows ve Linux)
+
+Depo klasöründe:
 
 ```bash
-docker compose up --build
+npm start
 ```
 
-Uygulama **http://localhost:8080** adresinde açılır. Boş veritabanına kurgusal demo verisi ve demo hesapları
-kendiliğinden yüklenir.
+İlk çalıştırmada sırasıyla:
+
+1. `izmet` adlı PostgreSQL rolünü ve veritabanını oluşturur. Linux'ta `sudo` parolanız, Windows'ta `postgres`
+   hesabının parolası sorulur. Sonraki açılışlarda sorulmaz.
+2. `backend/IzMet.Api/appsettings.Local.json` dosyasını rastgele veritabanı parolası ve JWT anahtarıyla yazar
+   (git'e girmez).
+3. Arayüzü ve API'yi derler.
+4. Migration'ları, demo hesaplarını ve kurgusal verileri yükler.
+
+Uygulama **http://127.0.0.1:5080** adresinde açılır. Durdurmak için Ctrl+C.
+
+Windows'ta PowerShell `npm` betiğini engellerse `npm.cmd start` yazın ya da Komut İstemi kullanın.
 
 | Hesap | Rol | Parola |
 |---|---|---|
@@ -25,21 +47,42 @@ kendiliğinden yüklenir.
 | `teknik2@izmet.example` | Teknik personel | `Demo-Parola-2026` |
 | `ayrilan@izmet.example` | Pasif hesap (giriş yapamaz) | `Demo-Parola-2026` |
 
-Demo parolası herkesçe bilinir. Portlar yalnız kurulumun yapıldığı bilgisayardan erişilebilir; uygulamayı ağa
-açmadan önce demo verisini kapatın.
-
-- Durdurma: `docker compose down`. Veriyi de silip baştan başlamak için `docker compose down -v`.
-- Ayarlar (portlar, parola, JWT anahtarı): `.env.example` dosyasını `.env` adıyla kopyalayın.
-- `IZMET_JWT_KEY` boşsa her açılışta yeni anahtar üretilir ve oturumlar kapanır.
+Demo parolası herkesçe bilinir. Uygulama yalnız kurulduğu bilgisayardan erişilebilir; ağa açmadan önce demo
+verisini kapatın.
 
 ### Demo verisi olmadan
 
+İlk `npm start` komutundan önce:
+
 ```bash
-IZMET_DEMO=false docker compose up --build -d      # PowerShell: $env:IZMET_DEMO="false"; docker compose up --build -d
-docker compose run --rm app create-user yonetici@izmet.example "Ad Soyad" admin     # parola sorulur, en az 10 karakter
+npm run setup:demosuz
+npm run create-user -- yonetici@izmet.example "Ad Soyad" admin     # parola sorulur, en az 10 karakter
+npm start
 ```
 
-Demo verisi yalnız boş veritabanına yüklenir. Daha önce yüklendiyse önce `docker compose down -v` çalıştırın.
+Demo verisi yalnız boş veritabanına yüklenir. Demo verisi yüklenmiş bir kurulumdan geçmek için veritabanını silip
+(`DROP DATABASE izmet;`) yeniden kurun.
+
+### Ayarlar
+
+Ortam değişkenleri (Linux: `AD=değer npm start`; PowerShell: `$env:AD="değer"; npm start`):
+
+| Değişken | Varsayılan | Ne zaman okunur |
+|---|---|---|
+| `IZMET_PORT` | 5080 | her başlatmada |
+| `IZMET_DB_HOST`, `IZMET_DB_PORT` | 127.0.0.1, 5432 | ayar dosyası yazılırken |
+| `IZMET_DB_NAME`, `IZMET_DB_PASSWORD` | `izmet`, rastgele | ayar dosyası yazılırken |
+| `PGUSER`, `PGPASSWORD` | — | rol ve veritabanını `sudo`/`postgres` yerine bu yönetici hesabıyla oluşturur |
+
+Kurulumdan sonra bağlantı `appsettings.Local.json` dosyasından değiştirilir. `izmet` adlı veritabanı başka bir role
+aitse kurulum ona dokunmadan durur.
+
+### Elle kurulum
+
+Betiğin yaptığını kendiniz yapmak isterseniz: `psql` ile yönetici olarak
+`CREATE ROLE izmet LOGIN PASSWORD '...'; CREATE DATABASE izmet OWNER izmet;` çalıştırın,
+`appsettings.Local.json.example` dosyasını `appsettings.Local.json` adıyla kopyalayıp doldurun (demo verisi için
+`"Seed": true`), sonra `npm start`.
 
 ## Kullanım
 
@@ -72,30 +115,24 @@ tarihleri yükleme gününe göre geçmişe dağıtılır.
 
 ## Geliştirme
 
-Gerekenler: .NET 10 SDK, Node.js 22.12+ ve Docker.
-
 ```bash
-docker compose up -d db                                     # PostgreSQL: 127.0.0.1:5434
-cp backend/IzMet.Api/appsettings.Local.json.example backend/IzMet.Api/appsettings.Local.json
-cd backend/IzMet.Api && dotnet run -- seed && dotnet run    # API: http://127.0.0.1:5080
-cd frontend && npm ci && npm run dev                        # arayüz: http://127.0.0.1:5173
+npm run dev
 ```
 
-`appsettings.Local.json` git'e girmez; JWT anahtarını kendiniz yazın.
+API (http://127.0.0.1:5080) ve Vite (http://127.0.0.1:5173) birlikte açılır. Arayüz değişiklikleri anında
+yansır; API kodu değişince komutu yeniden başlatın.
 
 ## Test
 
 ```bash
-# API ve veritabanı testleri (geçici veritabanı oluşturup siler)
-IZMET_TEST_DB="Host=127.0.0.1;Port=5434;Database=izmet;Username=izmet;Password=izmet-yerel" dotnet test backend/IzMet.Tests
-# Arayüz derlemesi ve birim testleri
-cd frontend && npm ci && npm run build && npm test
-# Tarayıcı testleri: sıfırdan Docker kurulumu açar, sonunda siler (bash, curl, Node.js ve Docker gerekir)
-scripts/e2e.sh
+npm run setup:test    # bir kez: izmet rolüne geçici test veritabanı açma yetkisi (CREATEDB) verir
+npm test              # API ve veritabanı testleri, arayüz derlemesi, birim testleri
+npm run test:e2e      # tarayıcı testleri: geçici veritabanı ve sunucu açar, sonunda kaldırır
+npm run docs:update   # şema değişince veri sözlüğü, ER ve sınıf diyagramı
 ```
 
-Şema değişince veri sözlüğü, ER ve sınıf diyagramı `IZMET_UPDATE_DOCS=1` ile yeniden üretilir;
-`docs/diyagramlar/*.png` dosyaları ayrıca yeniden çizilir.
+`test:e2e` ilk çalıştırmada Playwright'ın Chromium tarayıcısını indirir (Linux'ta eksik kitaplık bildirirse
+`cd frontend && npx playwright install-deps chromium`). `docs/diyagramlar/*.png` dosyaları ayrıca yeniden çizilir.
 
 ## Belgeler
 
@@ -110,6 +147,6 @@ scripts/e2e.sh
 ## Dizinler
 
 `database/` şema, trigger, procedure ve demo verisi · `backend/` API ve testleri · `frontend/` arayüz ve tarayıcı
-testleri · `scripts/` test betiği · `docs/` belgeler
+testleri · `scripts/` kurulum ve başlatma betiği · `docs/` belgeler
 
 Uygulama yerel çalıştırma için hazırlanmıştır; HTTPS ve yedekleme bu depoda yoktur.

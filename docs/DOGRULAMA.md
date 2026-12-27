@@ -1,9 +1,9 @@
 # Doğrulama tablosu
 
-Test adları: **B** = `backend/IzMet.Tests` (xUnit, gerçek PostgreSQL), **T** = `frontend/e2e` (Playwright, Docker
-kurulumu), **F** = `frontend/src` birim testleri. Ekranlar `docs/ekranlar/` altındadır.
+Test adları: **B** = `backend/IzMet.Tests` (xUnit, gerçek PostgreSQL), **T** = `frontend/e2e` (Playwright, geçici
+veritabanı), **F** = `frontend/src` birim testleri. Ekranlar `docs/ekranlar/` altındadır.
 
-Son çalıştırma: 2026-12-27. B: 32/32, T: 24/24, F: 6/6 geçti.
+Son çalıştırma: 2026-12-27, Ubuntu 26.04, PostgreSQL 18. B: 32/32, T: 24/24, F: 6/6 geçti.
 
 ## Uygulama gereksinimleri
 
@@ -51,7 +51,8 @@ Son çalıştırma: 2026-12-27. B: 32/32, T: 24/24, F: 6/6 geçti.
 | Ölçüt | Kanıt | Sonuç |
 |---|---|---|
 | Tüm varlık ve iş akışlarını kapsayan kurgusal demo verisi | `database/seed.sql`; B `DemoDataTests` (her durum, her tablo, her sorgu) | Geçti |
-| Temiz kurulum | `compose.yaml`, `Dockerfile`; `scripts/e2e.sh` boş birimden kurar | Geçti |
+| Temiz kurulum ve tek komutla başlatma (Linux) | `package.json`, `scripts/izmet.mjs`; temiz klon, boş NuGet/npm önbelleği, boş PostgreSQL kümesi | Geçti |
+| Windows kurulumu | README, `scripts/izmet.mjs` | **Denenmedi** |
 | Bağımlılık açıkları | `npm audit`, `dotnet list package --vulnerable --include-transitive` | Bilinen açık yok |
 | Git geçmişinde hassas bilgi | [GELISTIRME_GUNLUGU.md](GELISTIRME_GUNLUGU.md), "Depo taraması" | Bulgu yok |
 

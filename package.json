@@ -1,0 +1,17 @@
+{
+  "name": "izmet",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "node scripts/izmet.mjs setup",
+    "start": "node scripts/izmet.mjs start",
+    "dev": "node scripts/izmet.mjs dev",
+    "create-user": "node scripts/izmet.mjs create-user",
+    "test": "node scripts/izmet.mjs test",
+    "test:e2e": "node scripts/izmet.mjs test-e2e",
+    "docs:update": "node scripts/izmet.mjs docs"
+  }
+}

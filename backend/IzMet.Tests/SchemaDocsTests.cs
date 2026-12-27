@@ -52,7 +52,7 @@ public sealed class SchemaDocsTests(ApiFixture api) : IClassFixture<ApiFixture>
     internal static string Root()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(folder!.FullName, "compose.yaml"))) folder = folder.Parent;
+        while (!File.Exists(Path.Combine(folder!.FullName, "package.json"))) folder = folder.Parent;
         return folder.FullName;
     }
 

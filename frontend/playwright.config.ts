@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// Testler aynı veritabanını değiştirir; dosya adı sırasıyla tek tek çalışır. Kurulum için bkz. scripts/e2e.sh.
+// Testler aynı veritabanını değiştirir; dosya adı sırasıyla tek tek çalışır. Sunucuyu `npm run test:e2e` açar.
 export default defineConfig({
   testDir: "e2e",
   testMatch: "*.e2e.ts",

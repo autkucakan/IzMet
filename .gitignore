@@ -1,0 +1,15 @@
+# .NET
+bin/
+obj/
+TestResults/
+appsettings.Local.json
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Yerel ortam
+.env
+.env.*
+*.log

@@ -53,8 +53,11 @@ veritabanı ve sunucu tarafı baştan yazıldı.
   denetlediği için düştü → test değişikliği bekleyecek şekilde düzeltildi.
 - Mermaid CLI'nin tarayıcısı bu bilgisayarın sandbox kısıtı yüzünden açılmadı → diyagramlar Playwright tarayıcısında
   yerel `mermaid` paketiyle çizildi.
+- Kapsayıcıda Npgsql, imajda olmayan Kerberos kitaplığı için hata satırı yazıyordu → Compose bağlantı dizesinde
+  `GSS Encryption Mode=Disable`.
 
 ### Test sonuçları
+- Depodan alınan temiz kopyada, imaj önbelleksiz derlenerek kurulum (demo verili ve verisiz) denendi.
 - Backend: 32 test geçti. Frontend: typecheck, build ve 6 birim testi geçti.
 - Tarayıcı: boş birimden kurulan Docker ortamında 24 test geçti.
 

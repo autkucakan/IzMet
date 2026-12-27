@@ -24,7 +24,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      ConnectionStrings__Default: "Host=db;Database=izmet;Username=izmet;Password=${IZMET_DB_PASSWORD:-izmet-yerel}"
+      ConnectionStrings__Default: "Host=db;Database=izmet;Username=izmet;Password=${IZMET_DB_PASSWORD:-izmet-yerel};GSS Encryption Mode=Disable"
       Jwt__Key: ${IZMET_JWT_KEY:-}
       Demo__Seed: ${IZMET_DEMO:-true}
       Login__AttemptsPerMinute: ${IZMET_LOGIN_LIMIT:-10}
